@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Alumnos</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        input, button { margin: 5px; padding: 8px; }
+        #alumnos-lista { margin-top: 20px; border: 1px solid #ccc; padding: 10px; }
+        .alumno { border-bottom: 1px solid #eee; padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Gestión de Alumnos</h1>
+
+    <h2>Registrar Alumno</h2>
+    <form id="registro-form">
+        <input type="text" id="nombre" placeholder="Nombre" required>
+        <input type="text" id="apellido" placeholder="Apellido" required>
+        <input type="text" id="dni" placeholder="DNI" required>
+        <input type="text" id="carrera" placeholder="Carrera" required>
+        <button type="submit">Registrar</button>
+    </form>
+
+    <hr>
+
+    <h2>Listado de Alumnos</h2>
+    <button id="listar-btn">Listar Alumnos</button>
+    <div id="alumnos-lista"></div>
+
+    <script>
+        const form = document.getElementById('registro-form');
+        const lista = document.getElementById('alumnos-lista');
+        const listarBtn = document.getElementById('listar-btn');
+
+        // Función para registrar un alumno
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                nombre: document.getElementById('nombre').value,
+                apellido: document.getElementById('apellido').value,
+                dni: document.getElementById('dni').value,
+                carrera: document.getElementById('carrera').value,
+            };
+
+            const response = await fetch('/alumnos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+            });
+
+            if (response.ok) {
+                alert('Alumno registrado con éxito!');
+                form.reset();
+                listarAlumnos(); // Opcional: listar después de registrar
+            } else {
+                alert('Error al registrar alumno.');
+            }
+        });
+
+        // Función para listar alumnos
+        const listarAlumnos = async () => {
+            lista.innerHTML = 'Cargando...';
+            const response = await fetch('/alumnos');
+            const alumnos = await response.json();
+
+            if (alumnos.length > 0) {
+                lista.innerHTML = '';
+                alumnos.forEach(alumno => {
+                    const div = document.createElement('div');
+                    div.className = 'alumno';
+                    div.innerHTML = `<strong>ID:</strong> ${alumno.id}, <strong>Nombre:</strong> ${alumno.nombre} ${alumno.apellido}, <strong>DNI:</strong> ${alumno.dni}, <strong>Carrera:</strong> ${alumno.carrera}`;
+                    lista.appendChild(div);
+                });
+            } else {
+                lista.innerHTML = 'No hay alumnos registrados.';
+            }
+        };
+
+        // Evento para el botón de listar
+        listarBtn.addEventListener('click', listarAlumnos);
+    </script>
+</body>
+</html>
